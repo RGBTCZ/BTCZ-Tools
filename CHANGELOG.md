@@ -8,6 +8,7 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 Festive Mode polish.
 
 ### Added
+- **Falling snow** — gentle snowflakes drift across the festive banner on the Dashboard when Festive Mode is on.
 - **Festive banner artwork** — the Dashboard holiday banner now has a real Christmas background (baubles on snowy fir branches, `assets/festive_banner.png`) behind the greeting and countdown, dimmed with a dark veil so the text stays readable. The banner is drawn on a canvas so the image sits behind the text with rounded corners.
 
 ### Changed

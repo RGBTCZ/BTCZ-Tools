@@ -19,7 +19,13 @@ COLORS = {
     "title": "#C084FC",
     "danger": "#8B1E1E",
     "danger_hover": "#A82828",
+    "xmas_red": "#E5544C",
+    "xmas_red_deep": "#B83A37",
+    "xmas_gold": "#F4CF72",
+    "snow": "#F3FAF7",
 }
+
+FESTIVE_LIGHTS = ["#E5544C", "#F4CF72", "#3DDC97", "#7EC8E3"]
 
 
 def apply_theme():

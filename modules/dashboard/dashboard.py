@@ -1,3 +1,5 @@
+import math
+import random
 import threading
 import tkinter as tk
 from datetime import datetime, timezone
@@ -101,6 +103,9 @@ class DashboardModule(BaseModule):
         self._fest_items = {}
         self._fest_bg_photo = None
         self._fest_bg_src = None
+        self._snow = []
+        self._snow_items = []
+        self._snow_job = None
         try:
             from app.core.paths import ASSETS_DIR
             path = ASSETS_DIR / "festive_banner.png"
@@ -144,6 +149,7 @@ class DashboardModule(BaseModule):
             c.create_text(w // 2, h // 2, text=t("festive.happy", y=state["year"]),
                           fill=COLORS["xmas_gold"], font=("Segoe UI", 18, "bold"),
                           width=max(80, w - 48), justify="center")
+            self._make_snow(w, h)
             return
         bw = bh = 56
         gap, bx = 8, 18
@@ -167,6 +173,42 @@ class DashboardModule(BaseModule):
                       font=("Segoe UI", 16, "bold"), width=max(60, w - tx - 20))
         c.create_text(tx, h / 2 + 13, text=sub, fill="#c7d4cd", anchor="w",
                       font=("Segoe UI", 11), width=max(60, w - tx - 20))
+        self._make_snow(w, h)
+
+    def _make_snow(self, w, h):
+        self._snow = []
+        self._snow_items = []
+        if w < 20:
+            return
+        count = max(8, w // 55)
+        for _ in range(count):
+            x = random.uniform(0, w)
+            y = random.uniform(0, h)
+            r = random.uniform(1.0, 2.4)
+            self._snow.append([x, y, r, random.uniform(0.35, 1.0), random.uniform(0, 6.28)])
+            self._snow_items.append(self.fest_canvas.create_oval(
+                x - r, y - r, x + r, y + r, fill="#eef6ff", outline=""))
+
+    def _snow_anim(self):
+        if not festive.enabled():
+            self._snow_job = None
+            return
+        if self._fest_w >= 20 and self._snow_items:
+            w, h = self._fest_w, self.fest_h
+            for i, flake in enumerate(self._snow):
+                flake[4] += 0.03
+                flake[1] += flake[3]
+                flake[0] += 0.4 * math.sin(flake[4])
+                if flake[1] > h + 3:
+                    flake[1] = -3
+                    flake[0] = random.uniform(0, w)
+                r = flake[2]
+                try:
+                    self.fest_canvas.coords(self._snow_items[i], flake[0] - r, flake[1] - r,
+                                            flake[0] + r, flake[1] + r)
+                except Exception:
+                    pass
+        self._snow_job = self.after(80, self._snow_anim)
 
     def _fest_on_resize(self, event):
         if event.width == self._fest_w:
@@ -181,14 +223,18 @@ class DashboardModule(BaseModule):
             self.festive.grid()
             if self._fest_job is None:
                 self._tick_festive()
+            if self._snow_job is None:
+                self._snow_anim()
         else:
             self.festive.grid_remove()
-            if self._fest_job is not None:
-                try:
-                    self.after_cancel(self._fest_job)
-                except Exception:
-                    pass
-                self._fest_job = None
+            for attr in ("_fest_job", "_snow_job"):
+                job = getattr(self, attr)
+                if job is not None:
+                    try:
+                        self.after_cancel(job)
+                    except Exception:
+                        pass
+                    setattr(self, attr, None)
 
     def _tick_festive(self):
         if not festive.enabled():

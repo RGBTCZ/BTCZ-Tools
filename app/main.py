@@ -6,14 +6,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import customtkinter as ctk
 
-from app.core import settings
+from app.core import festive, settings
 from app.core.currency import currency
 from app.core.datalayer import BTCZDataLayer
 from app.core.i18n import LANGUAGE_LABELS, LANGUAGES, i18n, t
 from app.core.monitor import Monitor
 from app.core.notifier import Notifier
 from app.core.updater import check_for_update
-from app.ui.theme import COLORS, apply_theme, font
+from app.ui.theme import COLORS, FESTIVE_LIGHTS, apply_theme, font
 from app.ui.update_dialog import UpdateDialog
 from app.utils.assets import (
     LOGO_PNG,
@@ -58,14 +58,20 @@ class BTCZToolsApp(ctk.CTk):
         self.sidebar.grid(row=0, column=0, sticky="nsw")
 
         brand = ctk.CTkFrame(self.sidebar, fg_color="transparent")
-        brand.grid(row=0, column=0, padx=18, pady=(24, 20), sticky="w")
-        logo = load_logo_image((52, 52))
-        if logo is not None:
-            self.logo_ref = logo
-            ctk.CTkLabel(brand, image=logo, text="").pack(side="left", padx=(0, 12))
+        brand.grid(row=0, column=0, padx=18, pady=(24, 10), sticky="w")
+        self.logo_label = ctk.CTkLabel(brand, text="")
+        self.logo_label.pack(side="left", padx=(0, 12))
+        self._apply_logo()
         ctk.CTkLabel(
             brand, text="BTCZ Tools", font=font(20, "bold"), text_color=COLORS["accent"]
         ).pack(side="left")
+
+        self.garland = ctk.CTkFrame(self.sidebar, fg_color="transparent")
+        self.garland.grid(row=1, column=0, padx=14, pady=(0, 8), sticky="ew")
+        for i in range(10):
+            ctk.CTkFrame(self.garland, width=9, height=9, corner_radius=5,
+                         fg_color=FESTIVE_LIGHTS[i % len(FESTIVE_LIGHTS)]).pack(side="left", padx=4, expand=True)
+        self._apply_garland()
 
         self.container = ctk.CTkFrame(self, fg_color=COLORS["bg"])
         self.container.grid(row=0, column=1, sticky="nsew")
@@ -87,7 +93,7 @@ class BTCZToolsApp(ctk.CTk):
 
         self.modules = {}
         self.buttons = {}
-        for index, cls in enumerate(module_classes, start=1):
+        for index, cls in enumerate(module_classes, start=2):
             module = cls(self.container, self.datalayer)
             module.navigate = self.show
             if hasattr(module, "set_services"):
@@ -117,11 +123,20 @@ class BTCZToolsApp(ctk.CTk):
             fg_color=COLORS["danger"], text_color="#ffffff", font=font(11, "bold"),
         )
 
-        spacer_row = len(module_classes) + 1
-        currency_row = spacer_row + 1
-        lang_row = spacer_row + 2
-        version_row = spacer_row + 3
+        spacer_row = len(module_classes) + 2
+        festive_row = spacer_row + 1
+        currency_row = spacer_row + 2
+        lang_row = spacer_row + 3
+        version_row = spacer_row + 4
         self.sidebar.grid_rowconfigure(spacer_row, weight=1)
+
+        self.festive_switch = ctk.CTkSwitch(
+            self.sidebar, text=t("festive.toggle"), command=self.on_festive_toggle,
+            progress_color=COLORS["xmas_red"], button_color=COLORS["snow"],
+        )
+        if festive.enabled():
+            self.festive_switch.select()
+        self.festive_switch.grid(row=festive_row, column=0, padx=16, pady=(4, 6), sticky="w")
 
         self.currency_btn = ctk.CTkSegmentedButton(
             self.sidebar,
@@ -242,9 +257,30 @@ class BTCZToolsApp(ctk.CTk):
                 i18n.set_language(code)
                 break
 
+    def _apply_logo(self):
+        logo = load_logo_image((52, 52), festive=festive.enabled())
+        if logo is not None:
+            self.logo_ref = logo
+            self.logo_label.configure(image=logo)
+
+    def _apply_garland(self):
+        if festive.enabled():
+            self.garland.grid()
+        else:
+            self.garland.grid_remove()
+
+    def on_festive_toggle(self):
+        festive.set_mode("on" if bool(self.festive_switch.get()) else "off")
+        self._apply_logo()
+        self._apply_garland()
+        dash = self.modules.get("dashboard")
+        if dash is not None and getattr(dash, "built", False):
+            dash.apply_festive()
+
     def retranslate_all(self):
         for key, (btn, cls) in self.buttons.items():
             btn.configure(text=f"{cls.icon}  {t(cls.name_key)}")
+        self.festive_switch.configure(text=t("festive.toggle"))
         for module in self.modules.values():
             module.retranslate()
         self._highlight(self.active)
