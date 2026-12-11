@@ -1,9 +1,10 @@
 import threading
+import tkinter as tk
 from datetime import datetime, timezone
 
 import customtkinter as ctk
 
-from app.core import settings
+from app.core import festive, settings
 from app.core.currency import currency
 from app.core.i18n import t
 from app.ui.theme import COLORS, font
@@ -24,7 +25,8 @@ class DashboardModule(BaseModule):
 
     def build(self):
         self.grid_columnconfigure(0, weight=1)
-        self.grid_rowconfigure(1, weight=1)
+        self.grid_rowconfigure(2, weight=1)
+        self._fest_job = None
 
         header = ctk.CTkFrame(self, fg_color="transparent")
         header.grid(row=0, column=0, padx=24, pady=(18, 4), sticky="ew")
@@ -48,8 +50,10 @@ class DashboardModule(BaseModule):
         self.refresh_btn = ctk.CTkButton(header, text=t("common.refresh"), width=110, command=self.refresh)
         self.refresh_btn.grid(row=0, column=2, sticky="e")
 
+        self._build_festive()
+
         self.body = ctk.CTkScrollableFrame(self, fg_color="transparent")
-        self.body.grid(row=1, column=0, padx=20, pady=(6, 6), sticky="nsew")
+        self.body.grid(row=2, column=0, padx=20, pady=(6, 6), sticky="nsew")
         self.body.grid_columnconfigure(0, weight=1)
 
         self.sections = {}
@@ -76,7 +80,140 @@ class DashboardModule(BaseModule):
             self.shortcut_btns[name_key] = (btn, icon)
 
         self.status = ctk.CTkLabel(self, text="", font=font(11), text_color=COLORS["muted"], anchor="w")
-        self.status.grid(row=2, column=0, padx=26, pady=(4, 12), sticky="ew")
+        self.status.grid(row=3, column=0, padx=26, pady=(4, 12), sticky="ew")
+
+        self.apply_festive()
+
+    def _build_festive(self):
+        self.festive = ctk.CTkFrame(self, corner_radius=14, fg_color=COLORS["card"],
+                                    border_width=1, border_color=COLORS["xmas_red"])
+        self.festive.grid(row=1, column=0, padx=24, pady=(8, 2), sticky="ew")
+        self.festive.grid_columnconfigure(0, weight=1)
+
+        self.fest_h = 96
+        self.fest_canvas = tk.Canvas(self.festive, height=self.fest_h, bd=0,
+                                     highlightthickness=0, bg=COLORS["card"])
+        self.fest_canvas.grid(row=0, column=0, sticky="ew", padx=3, pady=3)
+        self.fest_canvas.bind("<Configure>", self._fest_on_resize)
+
+        self._fest_w = 0
+        self._fest_phase = None
+        self._fest_items = {}
+        self._fest_bg_photo = None
+        self._fest_bg_src = None
+        try:
+            from app.core.paths import ASSETS_DIR
+            path = ASSETS_DIR / "festive_banner.png"
+            if path.exists():
+                from PIL import Image
+                self._fest_bg_src = Image.open(path).convert("RGBA")
+        except Exception:
+            self._fest_bg_src = None
+
+    def _round_rect(self, x1, y1, x2, y2, r, **kw):
+        pts = [x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2,
+               x2 - r, y2, x1 + r, y2, x1, y2, x1, y2 - r, x1, y1 + r, x1, y1]
+        return self.fest_canvas.create_polygon(pts, smooth=True, **kw)
+
+    def _draw_fest_bg(self, w, h):
+        from PIL import Image, ImageDraw, ImageOps, ImageTk
+        card = (20, 31, 28)
+        if self._fest_bg_src is not None:
+            img = ImageOps.fit(self._fest_bg_src, (w, h), Image.Resampling.LANCZOS,
+                               centering=(0.5, 0.0)).convert("RGBA")
+            img = Image.alpha_composite(img, Image.new("RGBA", (w, h), (8, 14, 11, 172)))
+        else:
+            img = Image.new("RGBA", (w, h), card + (255,))
+        mask = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=12, fill=255)
+        base = Image.new("RGBA", (w, h), card + (255,))
+        base.paste(img, (0, 0), mask)
+        self._fest_bg_photo = ImageTk.PhotoImage(base)
+        self.fest_canvas.create_image(0, 0, image=self._fest_bg_photo, anchor="nw")
+
+    def _draw_festive(self, state):
+        c = self.fest_canvas
+        w, h = self._fest_w, self.fest_h
+        c.delete("all")
+        self._fest_items = {}
+        try:
+            self._draw_fest_bg(w, h)
+        except Exception:
+            c.create_rectangle(0, 0, w, h, fill=COLORS["card"], outline="")
+        if state["phase"] == "happy":
+            c.create_text(w // 2, h // 2, text=t("festive.happy", y=state["year"]),
+                          fill=COLORS["xmas_gold"], font=("Segoe UI", 18, "bold"),
+                          width=max(80, w - 48), justify="center")
+            return
+        bw = bh = 56
+        gap, bx = 8, 18
+        by = (h - bh) // 2
+        units = [("d", "festive.u_days"), ("h", "festive.u_hours"),
+                 ("m", "festive.u_min"), ("s", "festive.u_sec")]
+        for i, (key, lbl_key) in enumerate(units):
+            x = bx + i * (bw + gap)
+            self._round_rect(x, by, x + bw, by + bh, 9, fill="#0b1210", outline="#2a3a32")
+            num = c.create_text(x + bw / 2, by + bh / 2 - 7, text="0",
+                                fill=COLORS["xmas_gold"], font=("Segoe UI", 20, "bold"))
+            c.create_text(x + bw / 2, by + bh / 2 + 16, text=t(lbl_key),
+                          fill=COLORS["muted"], font=("Segoe UI", 8))
+            self._fest_items[key] = num
+        tx = bx + 4 * (bw + gap) + 16
+        if state["phase"] == "xmas":
+            head, sub = t("festive.xmas"), t("festive.xmas_sub")
+        else:
+            head, sub = t("festive.newyear"), t("festive.newyear_sub", y=state["year"])
+        c.create_text(tx, h / 2 - 11, text=head, fill="#eef5f0", anchor="w",
+                      font=("Segoe UI", 16, "bold"), width=max(60, w - tx - 20))
+        c.create_text(tx, h / 2 + 13, text=sub, fill="#c7d4cd", anchor="w",
+                      font=("Segoe UI", 11), width=max(60, w - tx - 20))
+
+    def _fest_on_resize(self, event):
+        if event.width == self._fest_w:
+            return
+        self._fest_w = event.width
+        self._fest_phase = None
+        if festive.enabled():
+            self._update_festive_text()
+
+    def apply_festive(self):
+        if festive.enabled():
+            self.festive.grid()
+            if self._fest_job is None:
+                self._tick_festive()
+        else:
+            self.festive.grid_remove()
+            if self._fest_job is not None:
+                try:
+                    self.after_cancel(self._fest_job)
+                except Exception:
+                    pass
+                self._fest_job = None
+
+    def _tick_festive(self):
+        if not festive.enabled():
+            self.festive.grid_remove()
+            self._fest_job = None
+            return
+        self._update_festive_text()
+        self._fest_job = self.after(1000, self._tick_festive)
+
+    def _update_festive_text(self):
+        if self._fest_w < 20:
+            return
+        state = festive.banner_state()
+        phase = state["phase"]
+        if phase != self._fest_phase:
+            self._fest_phase = phase
+            self._draw_festive(state)
+        if phase != "happy":
+            days, hours, mins, secs = festive.countdown(state["target"])
+            vals = {"d": str(days), "h": f"{hours:02d}", "m": f"{mins:02d}", "s": f"{secs:02d}"}
+            for key, item in self._fest_items.items():
+                try:
+                    self.fest_canvas.itemconfigure(item, text=vals[key])
+                except Exception:
+                    pass
 
     def _section(self, title_key, card_keys, row):
         self.sections[title_key] = SectionTitle(self.body, text=t(title_key))
@@ -105,6 +242,9 @@ class DashboardModule(BaseModule):
         self.sec_quick.configure(text=t("sec.quick"))
         for name_key, (btn, icon) in self.shortcut_btns.items():
             btn.configure(text=f"{icon}  {t(name_key)}")
+        self._fest_phase = None
+        if festive.enabled():
+            self._update_festive_text()
         self.refresh()
 
     def refresh(self):

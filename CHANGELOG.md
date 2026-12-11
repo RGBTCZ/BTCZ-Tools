@@ -3,6 +3,35 @@
 All notable changes to BTCZ Tools are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.7.1] - 2026-12-11
+
+Festive Mode polish.
+
+### Added
+- **Festive banner artwork** — the Dashboard holiday banner now has a real Christmas background (baubles on snowy fir branches, `assets/festive_banner.png`) behind the greeting and countdown, dimmed with a dark veil so the text stays readable. The banner is drawn on a canvas so the image sits behind the text with rounded corners.
+
+### Changed
+- **Festive logo** — when Festive Mode is on, the sidebar shows a dedicated Christmas logo (`assets/btcz_logo_festive.png`): the BTCZ coin wearing a Santa hat tilted so the fur trim hugs the coin. It grows slightly taller than the plain logo. (A matted hat and runtime compositing remain as a fallback.)
+- **No more Santa-face emojis** in the Dashboard banner — the greetings are clean text over the new background art.
+
+[1.7.1]: https://github.com/RGBTCZ/BTCZ-Tools/releases/tag/v1.7.1
+
+## [1.7.0] - 2026-12-11
+
+Festive Mode — BTCZ Tools dressed up for the holidays.
+
+### Added
+- **Festive Mode** — a seasonal skin that leaves your data untouched and turns itself on automatically from **1 December to 31 January**, then goes back to normal. A toggle in the sidebar (above the €/$ switch) forces it on or off any time. It adds:
+  - a **Santa hat** on the BTCZ logo and a **string of lights** under it in the sidebar;
+  - a **festive banner** on the Dashboard whose message follows the date:
+    - 1–24 Dec: "Merry Christmas, miner!" with a live **countdown to Christmas**;
+    - 25–31 Dec: "Merry Christmas & happy new year, miners!" with a live **countdown to the new year** (reaches zero at midnight on the 31st);
+    - from 1 Jan 00:00: "**The whole BTCZ community wishes you a wonderful {year}!**" — the year is computed on the fly, so it keeps working every season.
+- Festive strings are translated in all four languages (EN/FR/ES/DE), and the countdown shows days / hours / minutes / seconds.
+
+### Technical
+- New `app/core/festive.py` holds the season and banner-phase logic (pure, date-driven); the sidebar and Dashboard read it. Festive colours added to the theme. The mode is stored in `settings.json` as `festive_mode` = `auto` / `on` / `off`.
+
 ## [1.6.1] - 2026-12-11
 
 Pooly is back on BitcoinZ — and back in the app.
