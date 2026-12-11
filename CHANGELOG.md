@@ -3,6 +3,18 @@
 All notable changes to BTCZ Tools are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.6.1] - 2026-12-11
+
+Pooly is back on BitcoinZ — and back in the app.
+
+### Added
+- **Pooly re-added** — [pooly.ca](https://pooly.ca) is mining BitcoinZ again, so it returns as an active pool. It shows up in the Pool Explorer (hashrate, miners, blocks, fee) and in the Mining Tracker's live pool-stats selector, with full per-address stats (balance, immature, paid, hashrate, workers). Pooly runs a Miningcore backend (`/api/pools/bitcoinz`), so it plugs straight into the existing Miningcore client that was kept in place when HimPool left — no new code, just the registry entry flipped back on (1.5% PPLNS, min. payout 1 BTCZ).
+
+### Technical
+- The `Pooly` entry in the pool registry gains `api_miningcore: https://pooly.ca/api/pools/bitcoinz` and `active: True`; pool-live and worker dispatch already route Miningcore pools through `MiningcoreClient`.
+
+[1.6.1]: https://github.com/RGBTCZ/BTCZ-Tools/releases/tag/v1.6.1
+
 ## [1.6.0] - 2026-11-01
 
 Track several rigs live, zpool.ca joins the live panel, and HimPool is gone.
