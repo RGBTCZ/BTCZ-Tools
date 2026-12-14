@@ -3,6 +3,13 @@
 All notable changes to BTCZ Tools are documented here.
 This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.7.2] - 2026-12-14
+
+A fresh BitcoinZ pool joins the app.
+
+### Added
+- **Miners Haven added** — [theminershaven.org](https://theminershaven.org) has opened a BitcoinZ pool, so it's in the app as an active pool. It shows in the Pool Explorer (hashrate, miners, blocks, 1% fee) and in the Mining Tracker's live pool-stats selector, with full per-address stats. Like Pooly, it runs a Miningcore backend (`/api/pools/btcz-pplns`), so it plugs straight into the existing Miningcore client — no new code, just the registry entry (1% PPLNS, min. payout 1000 BTCZ). The pool is brand new, so its figures start at zero until miners connect.
+
 ## [1.7.1] - 2026-12-11
 
 Festive Mode polish.
