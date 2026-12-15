@@ -8,10 +8,10 @@ This project adheres to [Semantic Versioning](https://semver.org/).
 Two more BitcoinZ pools, plus a solo option.
 
 ### Added
-- **VeinPool added** — [veinpool.fr](https://veinpool.fr) joins as an active pool. Miningcore backend (`/api/pools/btcz1`), 1% PPLNS, min. payout 50 BTCZ. Shows in the Pool Explorer and the Mining Tracker's live pool-stats selector with full per-address stats.
+- **VeinPool added** — [veinpool.fr](https://veinpool.fr) joins as an active pool, in both **PPLNS** (`/api/pools/btcz1`) and **SOLO** (`/api/pools/btczsolo`) flavours — 1% fee, min. payout 50 BTCZ. Miningcore backend; shows in the Pool Explorer and the Mining Tracker's live pool-stats selector with full per-address stats. Each pool is labelled, so you can always tell which miners are solo and which are PPLNS.
 - **Miners Haven (solo)** — the solo variant of Miners Haven (`/api/pools/btcz-solo`, 1% SOLO, min. payout 1000 BTCZ) is now available alongside its PPLNS pool, for miners who want to hit whole blocks on their own.
 
-Both run Miningcore, so they plug straight into the existing client — no new code, just registry entries. Active BTCZ pools are now zpool.ca, SW Groupe, Dark Fiber Mines, Pooly, Miners Haven, Miners Haven (solo) and VeinPool.
+All run Miningcore, so they plug straight into the existing client — no new code, just registry entries. Active BTCZ pools are now zpool.ca, SW Groupe, Dark Fiber Mines, Pooly, Miners Haven, Miners Haven (solo), VeinPool and VeinPool (solo).
 
 ## [1.7.2] - 2026-12-14
 

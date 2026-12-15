@@ -45,6 +45,7 @@ POOLS = [
     {"name": "Miners Haven", "url": "https://theminershaven.org", "api_miningcore": "https://theminershaven.org/api/pools/btcz-pplns", "fee": 1.0, "scheme": "PPLNS", "min_pay": 1000, "active": True, "tags": ["minershaven", "theminershaven"]},
     {"name": "Miners Haven (solo)", "url": "https://theminershaven.org", "api_miningcore": "https://theminershaven.org/api/pools/btcz-solo", "fee": 1.0, "scheme": "SOLO", "min_pay": 1000, "active": True, "tags": ["minershaven-solo"]},
     {"name": "VeinPool", "url": "https://veinpool.fr", "api_miningcore": "https://veinpool.fr/api/pools/btcz1", "fee": 1.0, "scheme": "PPLNS", "min_pay": 50, "active": True, "tags": ["veinpool"]},
+    {"name": "VeinPool (solo)", "url": "https://veinpool.fr", "api_miningcore": "https://veinpool.fr/api/pools/btczsolo", "fee": 1.0, "scheme": "SOLO", "min_pay": 50, "active": True, "tags": ["veinpool-solo"]},
     {"name": "AikaPool", "url": "https://aikapool.com", "fee": 0.5, "scheme": "PROP / SOLO", "min_pay": 0.01, "active": False, "tags": ["aikapool"]},
     {"name": "ZeroPool", "url": "https://zeropool.io", "fee": 2.0, "scheme": "PPLNT / SOLO", "min_pay": None, "active": False, "tags": ["zeropool"]},
 ]
