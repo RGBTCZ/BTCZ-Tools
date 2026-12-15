@@ -43,6 +43,8 @@ POOLS = [
     {"name": "Dark Fiber Mines", "url": "https://btcz.darkfibermines.com", "api_base": "https://btcz.darkfibermines.com/api", "fee": 1.0, "scheme": "PROP / SOLO", "min_pay": None, "active": True, "tags": ["darkfiber", "dfm"]},
     {"name": "Pooly", "url": "https://pooly.ca", "api_miningcore": "https://pooly.ca/api/pools/bitcoinz", "fee": 1.5, "scheme": "PPLNS", "min_pay": 1, "active": True, "tags": ["pooly"]},
     {"name": "Miners Haven", "url": "https://theminershaven.org", "api_miningcore": "https://theminershaven.org/api/pools/btcz-pplns", "fee": 1.0, "scheme": "PPLNS", "min_pay": 1000, "active": True, "tags": ["minershaven", "theminershaven"]},
+    {"name": "Miners Haven (solo)", "url": "https://theminershaven.org", "api_miningcore": "https://theminershaven.org/api/pools/btcz-solo", "fee": 1.0, "scheme": "SOLO", "min_pay": 1000, "active": True, "tags": ["minershaven-solo"]},
+    {"name": "VeinPool", "url": "https://veinpool.fr", "api_miningcore": "https://veinpool.fr/api/pools/btcz1", "fee": 1.0, "scheme": "PPLNS", "min_pay": 50, "active": True, "tags": ["veinpool"]},
     {"name": "AikaPool", "url": "https://aikapool.com", "fee": 0.5, "scheme": "PROP / SOLO", "min_pay": 0.01, "active": False, "tags": ["aikapool"]},
     {"name": "ZeroPool", "url": "https://zeropool.io", "fee": 2.0, "scheme": "PPLNT / SOLO", "min_pay": None, "active": False, "tags": ["zeropool"]},
 ]
@@ -60,7 +62,7 @@ MOONSHOT_TARGETS_EUR = [0.0001, 0.0005, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5, 1.0]
 MILESTONES_EUR = [1000, 10000, 100000, 1000000]
 
 APP_NAME = "BTCZ Tools"
-APP_VERSION = "1.7.2"
+APP_VERSION = "1.7.3"
 
 GITHUB_REPO = "RGBTCZ/BTCZ-Tools"
 GITHUB_API_LATEST = "https://api.github.com/repos/RGBTCZ/BTCZ-Tools/releases/latest"
