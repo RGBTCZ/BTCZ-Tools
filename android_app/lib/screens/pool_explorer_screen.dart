@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../config/config.dart';
+import '../core/i18n.dart';
 import '../core/format.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
@@ -66,11 +67,12 @@ class _PoolExplorerScreenState extends State<PoolExplorerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppState>();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: C.bg,
         titleSpacing: 20,
-        title: const Text('Pool Explorer',
+        title: Text(t('pools.title'),
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
       ),
       body: RefreshIndicator(
@@ -90,7 +92,7 @@ class _PoolExplorerScreenState extends State<PoolExplorerScreen> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
               children: [
                 _header(d),
-                const SectionTitle('Pools actives'),
+                SectionTitle(t('pools.active')),
                 ...d.rows.map(_card),
               ],
             );
@@ -110,7 +112,7 @@ class _PoolExplorerScreenState extends State<PoolExplorerScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('HASHRATE RESEAU',
+            Text(t('pools.netHashrate').toUpperCase(),
                 style: TextStyle(
                     fontSize: 10.5, color: C.muted, letterSpacing: 0.6)),
             const SizedBox(height: 4),
@@ -119,7 +121,7 @@ class _PoolExplorerScreenState extends State<PoolExplorerScreen> {
                     fontSize: 18, fontWeight: FontWeight.w700, color: C.accent)),
           ]),
         ),
-        Text('${d.rows.length} pools',
+        Text(t('pools.count', {'n': '${d.rows.length}'}),
             style: const TextStyle(color: C.muted)),
       ]),
     );
@@ -158,13 +160,13 @@ class _PoolExplorerScreenState extends State<PoolExplorerScreen> {
             _shareBar(r.share),
             const SizedBox(height: 10),
             Row(children: [
-              _metric('Part reseau', '${r.share.toStringAsFixed(1)} %'),
-              _metric('Workers', '${l.workerCount}'),
-              _metric('Min. payout',
+              _metric(t('pools.share'), '${r.share.toStringAsFixed(1)} %'),
+              _metric(t('pools.workers'), '${l.workerCount}'),
+              _metric(t('pools.minPayout'),
                   p.minPay != null ? formatBtcz(p.minPay!, 0) : '--'),
             ]),
           ] else
-            const Text('Indisponible pour le moment',
+            Text(t('pools.unavailable'),
                 style: TextStyle(color: C.muted, fontSize: 12.5)),
         ]),
       ),
@@ -218,10 +220,10 @@ class _PoolExplorerScreenState extends State<PoolExplorerScreen> {
         ]),
       );
 
-  Widget _err() => ListView(children: const [
+  Widget _err() => ListView(children: [
         SizedBox(height: 120),
         Center(
-            child: Text('Erreur de chargement.\nTire pour reessayer.',
+            child: Text(t('common.loadError'),
                 textAlign: TextAlign.center, style: TextStyle(color: C.muted))),
       ]);
 }

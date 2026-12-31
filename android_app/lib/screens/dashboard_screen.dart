@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../config/config.dart';
+import '../core/i18n.dart';
 import '../core/format.dart';
 import '../core/mining_calc.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../state/app_state.dart';
+import '../widgets/about_sheet.dart';
 import '../widgets/section_title.dart';
 import '../widgets/stat_card.dart';
 
@@ -79,7 +81,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const Text('BTCZ Tools',
               style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
         ]),
-        actions: [_CurrencyToggle(app: app), const SizedBox(width: 12)],
+        actions: [
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            onPressed: () => showAboutSheet(context),
+            icon: const Icon(Icons.info_outline, color: C.muted),
+          ),
+          _LangButton(app: app),
+          const SizedBox(width: 8),
+          _CurrencyToggle(app: app),
+          const SizedBox(width: 12),
+        ],
       ),
       body: RefreshIndicator(
         color: C.accent,
@@ -98,14 +110,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
               children: [
-                const SectionTitle('Reseau'),
+                SectionTitle(t('dash.network')),
                 if (d.net != null) _networkGrid(d.net!) else _unavailable(),
-                const SectionTitle('Tes gains'),
+                SectionTitle(t('dash.earnings')),
                 if (d.hasAddr)
                   _miningRow(d)
                 else
-                  _hint('Ajoute un rig dans l\u2019onglet Mes Rigs pour voir tes gains.'),
-                const SectionTitle('Marche'),
+                  _hint(t('dash.setAddress')),
+                SectionTitle(t('dash.market')),
                 if (d.market != null)
                   _marketRow(d.market!, app)
                 else
@@ -126,13 +138,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Row(children: [
           Expanded(
               child: StatCard(
-                  title: 'Hauteur bloc',
+                  title: t('dash.blockHeight'),
                   value: formatBtcz(net.height.toDouble(), 0),
                   icon: Icons.layers_outlined)),
           const SizedBox(width: 10),
           Expanded(
               child: StatCard(
-                  title: 'Difficulte',
+                  title: t('dash.difficulty'),
                   value: NumberFmt.two(net.difficulty),
                   icon: Icons.speed_outlined)),
         ]),
@@ -140,15 +152,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         Row(children: [
           Expanded(
               child: StatCard(
-                  title: 'Hashrate reseau',
+                  title: t('dash.netHashrate'),
                   value: formatHashrate(net.networkHashps()),
                   icon: Icons.hub_outlined)),
           const SizedBox(width: 10),
           Expanded(
               child: StatCard(
-                  title: 'Recompense',
+                  title: t('dash.reward'),
                   value: '${formatBtcz(net.blockReward, 0)} BTCZ',
-                  subtitle: 'mineur ${formatBtcz(net.minerReward, 0)}',
+                  subtitle: t('dash.toMiner', {'v': formatBtcz(net.minerReward, 0)}),
                   accent: C.accent,
                   icon: Icons.card_giftcard)),
         ]),
@@ -165,11 +177,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               accent: C.accent),
         );
     return Row(children: [
-      c('Aujourd\u2019hui', d.t1),
+      c(t('dash.today'), d.t1),
       const SizedBox(width: 10),
-      c('7 jours', d.t7),
+      c(t('dash.d7'), d.t7),
       const SizedBox(width: 10),
-      c('30 jours', d.t30),
+      c(t('dash.d30'), d.t30),
     ]);
   }
 
@@ -179,13 +191,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       Row(children: [
         Expanded(
             child: StatCard(
-                title: 'Prix EUR',
+                title: t('dash.priceEur'),
                 value: formatBtcz(m.priceEur, 8),
                 icon: Icons.euro)),
         const SizedBox(width: 10),
         Expanded(
             child: StatCard(
-                title: 'Prix USD',
+                title: t('dash.priceUsd'),
                 value: formatBtcz(m.priceUsd, 8),
                 icon: Icons.attach_money)),
       ]),
@@ -193,14 +205,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       Row(children: [
         Expanded(
             child: StatCard(
-                title: 'Variation 24h',
+                title: t('dash.change24h'),
                 value: '${up ? '+' : ''}${m.change24h.toStringAsFixed(2)} %',
                 accent: up ? C.ok : C.err,
                 icon: up ? Icons.trending_up : Icons.trending_down)),
         const SizedBox(width: 10),
         Expanded(
             child: StatCard(
-                title: 'Capitalisation',
+                title: t('dash.marketCap'),
                 value:
                     '${formatBtcz(app.fiat(m.marketCapEur, m.marketCapUsd), 0)} ${app.symbol}',
                 icon: Icons.pie_chart_outline)),
@@ -225,26 +237,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
         d.net!.blockTime,
         d.net!.minerReward);
     final profit = res['profit'] ?? 0;
-    final unitTxt = '${app.symbol}/j';
+    final unitTxt = t('unit.perDay', {'sym': app.symbol});
     return Column(children: [
-      const SectionTitle('Rentabilite'),
+      SectionTitle(t('dash.profitability')),
       Row(children: [
         Expanded(
             child: StatCard(
-                title: 'Revenu',
+                title: t('dash.revenue'),
                 value: (res['revenue'] ?? 0).toStringAsFixed(4),
                 subtitle: unitTxt)),
         const SizedBox(width: 10),
         Expanded(
             child: StatCard(
-                title: 'Electricite',
+                title: t('dash.electricity'),
                 value: '-${(res['electricity'] ?? 0).toStringAsFixed(4)}',
                 subtitle: unitTxt,
                 accent: C.err)),
         const SizedBox(width: 10),
         Expanded(
             child: StatCard(
-                title: 'Profit',
+                title: t('dash.profit'),
                 value: '${profit >= 0 ? '+' : ''}${profit.toStringAsFixed(4)}',
                 subtitle: unitTxt,
                 accent: profit >= 0 ? C.ok : C.err)),
@@ -257,15 +269,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: Text(text, style: const TextStyle(color: C.warn, fontSize: 12.5)),
       );
 
-  Widget _unavailable() => _hint('Donnees indisponibles. Tire pour rafraichir.');
+  Widget _unavailable() => _hint(t('common.unavailable'));
 
   Widget _errorList() => ListView(
-        children: const [
-          SizedBox(height: 120),
+        children: [
+          const SizedBox(height: 120),
           Center(
-              child: Text('Erreur de chargement.\nTire vers le bas pour reessayer.',
+              child: Text(t('common.loadError'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: C.muted))),
+                  style: const TextStyle(color: C.muted))),
         ],
       );
 }
@@ -318,6 +330,43 @@ class _LoadingList extends StatelessWidget {
         SizedBox(height: 160),
         Center(child: CircularProgressIndicator(color: C.accent)),
       ],
+    );
+  }
+}
+
+class _LangButton extends StatelessWidget {
+  final AppState app;
+  const _LangButton({required this.app});
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      tooltip: 'Language',
+      color: C.cardHi,
+      onSelected: app.setLang,
+      itemBuilder: (_) => kLangs
+          .map((l) => PopupMenuItem<String>(
+                value: l,
+                child: Row(children: [
+                  Icon(Icons.check,
+                      size: 16,
+                      color: app.lang == l ? C.accent : Colors.transparent),
+                  const SizedBox(width: 8),
+                  Text(kLangLabels[l]!, style: const TextStyle(color: C.text)),
+                ]),
+              ))
+          .toList(),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration:
+            BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(10)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.language, size: 16, color: C.muted),
+          const SizedBox(width: 6),
+          Text(kLangFlags[app.lang] ?? 'EN',
+              style: const TextStyle(
+                  color: C.text, fontWeight: FontWeight.w700, fontSize: 12)),
+        ]),
+      ),
     );
   }
 }

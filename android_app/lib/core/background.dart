@@ -1,6 +1,7 @@
 import 'package:workmanager/workmanager.dart';
 import 'alerts.dart';
 import 'datalayer.dart';
+import 'i18n.dart';
 import 'notifications.dart';
 import 'settings.dart';
 
@@ -12,6 +13,7 @@ void callbackDispatcher() {
     try {
       await initNotifications();
       final s = await Settings.load();
+      setI18nLang(s.getString('lang', 'en'));
       final dl = DataLayer();
       await runAlertChecks(
           dl, s, (t, b, silent) => showNotif(t, b, silent: silent));

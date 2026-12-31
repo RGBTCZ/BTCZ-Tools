@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../core/i18n.dart';
+import '../state/app_state.dart';
 import 'dashboard_screen.dart';
 import 'rigs_screen.dart';
 import 'profitability_screen.dart';
@@ -37,6 +40,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppState>();
     return Scaffold(
       body: PageView(
         controller: _controller,
@@ -48,27 +52,27 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: _select,
         height: 64,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        destinations: const [
+        destinations: [
           NavigationDestination(
               icon: Icon(Icons.dashboard_outlined),
               selectedIcon: Icon(Icons.dashboard),
-              label: 'Accueil'),
+              label: t('nav.dashboard')),
           NavigationDestination(
               icon: Icon(Icons.memory_outlined),
               selectedIcon: Icon(Icons.memory),
-              label: 'Mes Rigs'),
+              label: t('nav.rigs')),
           NavigationDestination(
               icon: Icon(Icons.calculate_outlined),
               selectedIcon: Icon(Icons.calculate),
-              label: 'Rentabilite'),
+              label: t('nav.profitability')),
           NavigationDestination(
               icon: Icon(Icons.waves),
               selectedIcon: Icon(Icons.waves),
-              label: 'Pools'),
+              label: t('nav.pools')),
           NavigationDestination(
               icon: Icon(Icons.notifications_outlined),
               selectedIcon: Icon(Icons.notifications),
-              label: 'Alertes'),
+              label: t('nav.alerts')),
         ],
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../config/config.dart';
+import '../core/i18n.dart';
 import '../core/format.dart';
 import '../core/mining_calc.dart';
 import '../core/models.dart';
@@ -98,7 +99,7 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = 'Erreur reseau. Reessaie.';
+        _error = t('prof.netError');
         _loading = false;
       });
     }
@@ -111,7 +112,7 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
       appBar: AppBar(
         backgroundColor: C.bg,
         titleSpacing: 20,
-        title: const Text('Rentabilite',
+        title: Text(t('prof.title'),
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
       ),
       body: ListView(
@@ -133,7 +134,7 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
                     height: 20,
                     child: CircularProgressIndicator(
                         strokeWidth: 2, color: Colors.black))
-                : const Text('Calculer',
+                : Text(t('prof.compute'),
                     style: TextStyle(fontWeight: FontWeight.w700)),
           ),
           if (_error != null)
@@ -159,7 +160,7 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
               child: DropdownButton<String>(
                 isExpanded: true,
                 dropdownColor: C.cardHi,
-                hint: const Text('Choisir un GPU (pre-remplit)',
+                hint: Text(t('prof.gpuHint'),
                     style: TextStyle(color: C.muted)),
                 value: null,
                 style: const TextStyle(color: C.text),
@@ -187,7 +188,7 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
           Row(children: [
             Expanded(
               flex: 3,
-              child: _field(_hashrate, 'Hashrate', number: true),
+              child: _field(_hashrate, t('prof.hashrate'), number: true),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -197,7 +198,7 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
                 isExpanded: true,
                 dropdownColor: C.cardHi,
                 style: const TextStyle(color: C.text),
-                decoration: _dec('Unite'),
+                decoration: _dec(t('prof.unit')),
                 items: kSolUnits.keys
                     .map((u) => DropdownMenuItem(value: u, child: Text(u)))
                     .toList(),
@@ -207,15 +208,15 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: _field(_power, 'Conso (W)', number: true)),
+            Expanded(child: _field(_power, t('prof.power'), number: true)),
             const SizedBox(width: 10),
-            Expanded(child: _field(_elec, 'Prix kWh', number: true)),
+            Expanded(child: _field(_elec, t('prof.elec'), number: true)),
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: _field(_fee, 'Frais pool (%)', number: true)),
+            Expanded(child: _field(_fee, t('prof.fee'), number: true)),
             const SizedBox(width: 10),
-            Expanded(child: _field(_hardware, 'Cout materiel', number: true)),
+            Expanded(child: _field(_hardware, t('prof.hardware'), number: true)),
           ]),
         ],
       ),
@@ -252,16 +253,16 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionTitle('Resultat / jour'),
+        SectionTitle(t('prof.resultDay')),
         Panel(
           child: Column(
             children: [
-              _line('Production', '${formatBtcz(r.gross, 2)} BTCZ', C.accent),
-              _line('Revenu', formatFiat(r.res['revenue'] ?? 0, symbol: sym, decimals: 4), C.text),
-              _line('Frais pool', '-${formatFiat(r.res['fee'] ?? 0, symbol: sym, decimals: 4)}', C.muted),
-              _line('Electricite', '-${formatFiat(r.res['electricity'] ?? 0, symbol: sym, decimals: 4)}', C.err),
+              _line(t('prof.production'), '${formatBtcz(r.gross, 2)} BTCZ', C.accent),
+              _line(t('prof.revenue'), formatFiat(r.res['revenue'] ?? 0, symbol: sym, decimals: 4), C.text),
+              _line(t('prof.poolFee'), '-${formatFiat(r.res['fee'] ?? 0, symbol: sym, decimals: 4)}', C.muted),
+              _line(t('prof.electricity'), '-${formatFiat(r.res['electricity'] ?? 0, symbol: sym, decimals: 4)}', C.err),
               const Divider(color: C.border, height: 20),
-              _line('Profit', '${profit >= 0 ? '+' : ''}${formatFiat(profit, symbol: sym, decimals: 4)}',
+              _line(t('prof.profit'), '${profit >= 0 ? '+' : ''}${formatFiat(profit, symbol: sym, decimals: 4)}',
                   profit >= 0 ? C.ok : C.err, bold: true),
             ],
           ),
@@ -270,23 +271,23 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
         Row(children: [
           Expanded(
             child: StatCard(
-              title: 'Prix break-even',
+              title: t('prof.breakeven'),
               value: formatFiat(r.breakeven, symbol: sym, decimals: 10),
-              subtitle: r.breakeven > r.price ? 'au-dessus du prix actuel' : 'atteint',
+              subtitle: r.breakeven > r.price ? t('prof.aboveNow') : t('prof.reached'),
               accent: r.breakeven > r.price ? C.warn : C.ok,
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: StatCard(
-              title: 'ROI materiel',
-              value: r.roi == null ? '--' : '${r.roi!.toStringAsFixed(0)} j',
-              subtitle: r.roi == null ? 'non rentable' : 'pour rembourser',
+              title: t('prof.roi'),
+              value: r.roi == null ? '--' : t('prof.days', {'n': r.roi!.toStringAsFixed(0)}),
+              subtitle: r.roi == null ? t('prof.notProfitable') : t('prof.toRepay'),
               accent: r.roi == null ? C.muted : C.accent,
             ),
           ),
         ]),
-        const SectionTitle('Scenarios de prix'),
+        SectionTitle(t('prof.scenarios')),
         Panel(
           child: Column(
             children: r.scenarios.map((s) {
@@ -316,7 +317,7 @@ class _ProfitabilityScreenState extends State<ProfitabilityScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        Text('Reseau ${formatHashrate(r.net.networkHashps())}  -  prix ${formatFiat(r.price, symbol: sym, decimals: 8)}',
+        Text(t('prof.footer', {'h': formatHashrate(r.net.networkHashps()), 'p': formatFiat(r.price, symbol: sym, decimals: 8)}),
             style: const TextStyle(color: C.muted, fontSize: 11)),
       ],
     );

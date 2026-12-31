@@ -35,6 +35,7 @@ const Map<String, double> kSolUnits = {
 };
 
 const String kAppName = 'BTCZ Tools';
+const String kAppVersion = '1.1.0';
 const String kGithubRepo = 'RGBTCZ/BTCZ-Tools';
 const String kGithubApiLatest =
     'https://api.github.com/repos/RGBTCZ/BTCZ-Tools/releases/latest';

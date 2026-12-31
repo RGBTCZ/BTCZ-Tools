@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/background.dart';
 import '../core/format.dart';
 import '../core/notifications.dart';
+import '../core/i18n.dart';
 import '../core/settings.dart';
 import '../core/theme.dart';
 import '../state/app_state.dart';
@@ -77,7 +78,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
       final granted = await requestNotifPermission();
       if (!granted) {
         setState(() => _permNote =
-            'Notifications refusees. Autorise-les dans les reglages Android pour recevoir les alertes.');
+            t('alerts.permDenied'));
       } else {
         _permNote = null;
       }
@@ -93,11 +94,12 @@ class _AlertsScreenState extends State<AlertsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<AppState>();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: C.bg,
         titleSpacing: 20,
-        title: const Text('Alertes',
+        title: Text(t('alerts.title'),
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
       ),
       body: ListView(
@@ -111,8 +113,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
                 Icon(Icons.notifications_active,
                     color: _enabled ? C.accent : C.muted),
                 const SizedBox(width: 12),
-                const Expanded(
-                  child: Text('Surveillance en arriere-plan',
+                Expanded(
+                  child: Text(t('alerts.background'),
                       style: TextStyle(
                           fontWeight: FontWeight.w700, color: C.text, fontSize: 15)),
                 ),
@@ -136,49 +138,49 @@ class _AlertsScreenState extends State<AlertsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionTitle('Frequence'),
+                  SectionTitle(t('alerts.frequency')),
                   _intervalRow(),
-                  const SectionTitle('Que surveiller'),
-                  _switchTile('Rig hors ligne', 'Hashrate d\u2019un rig qui tombe a zero',
+                  SectionTitle(t('alerts.watch')),
+                  _switchTile(t('alerts.rigOffline'), t('alerts.rigOfflineSub'),
                       _rigOffline, (v) {
                     setState(() => _rigOffline = v);
                     _save();
                   }),
-                  _switchTile('Paiement recu', 'Nouveau BTCZ recu sur une adresse suivie',
+                  _switchTile(t('alerts.payment'), t('alerts.paymentSub'),
                       _payment, (v) {
                     setState(() => _payment = v);
                     _save();
                   }),
                   _priceBlock(),
                   _diffBlock(),
-                  const SectionTitle('Style'),
-                  _switchTile('Notification silencieuse',
-                      'Sans son ni vibration', _silent, (v) {
+                  SectionTitle(t('alerts.style')),
+                  _switchTile(t('alerts.silent'),
+                      t('alerts.silentSub'), _silent, (v) {
                     setState(() => _silent = v);
                     _save();
                   }),
-                  const SectionTitle('Test'),
+                  SectionTitle(t('alerts.test')),
                   Panel(
                     child: Row(
                       children: [
-                        const Expanded(
-                          child: Text('Envoyer une notification de test',
+                        Expanded(
+                          child: Text(t('alerts.testSend'),
                               style: TextStyle(color: C.text)),
                         ),
                         FilledButton(
                           style: FilledButton.styleFrom(
                               backgroundColor: C.accentDark),
                           onPressed: () => showNotif('BTCZ Tools',
-                              'Les notifications fonctionnent \u2713',
+                              '${t('alerts.testBody')} \u2713',
                               silent: _silent),
-                          child: const Text('Tester'),
+                          child: Text(t('alerts.testBtn')),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Android verifie au minimum toutes les 15 min, et peut espacer davantage en veille pour economiser la batterie. Pour une fiabilite maximale, desactive l\u2019optimisation batterie pour BTCZ Tools.',
+                  Text(
+                    t('alerts.batteryNote'),
                     style: TextStyle(color: C.muted, fontSize: 12, height: 1.4),
                   ),
                 ],
@@ -207,7 +209,7 @@ class _AlertsScreenState extends State<AlertsScreen> {
                 borderColor: sel ? C.accent : C.border,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Center(
-                  child: Text('$m min',
+                  child: Text(t('alerts.min', {'m': '$m'}),
                       style: TextStyle(
                           color: sel ? Colors.white : C.muted,
                           fontWeight: FontWeight.w700)),
@@ -254,8 +256,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              const Expanded(
-                child: Text('Seuil de prix',
+              Expanded(
+                child: Text(t('alerts.priceTarget'),
                     style: TextStyle(
                         color: C.text, fontWeight: FontWeight.w600)),
               ),
@@ -276,8 +278,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
                 ],
                 onChanged: (_) => _save(),
-                decoration: const InputDecoration(
-                  labelText: 'Prix cible',
+                decoration: InputDecoration(
+                  labelText: t('alerts.priceField'),
                   labelStyle: TextStyle(color: C.muted),
                   isDense: true,
                   enabledBorder: UnderlineInputBorder(
@@ -289,9 +291,9 @@ class _AlertsScreenState extends State<AlertsScreen> {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  _dirChip('any', 'Franchi'),
-                  _dirChip('up', 'A la hausse'),
-                  _dirChip('down', 'A la baisse'),
+                  _dirChip('any', t('alerts.dirAny')),
+                  _dirChip('up', t('alerts.dirUp')),
+                  _dirChip('down', t('alerts.dirDown')),
                 ],
               ),
             ],
@@ -333,8 +335,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              const Expanded(
-                child: Text('Saut de difficulte',
+              Expanded(
+                child: Text(t('alerts.diff'),
                     style: TextStyle(
                         color: C.text, fontWeight: FontWeight.w600)),
               ),
@@ -355,8 +357,8 @@ class _AlertsScreenState extends State<AlertsScreen> {
                   FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))
                 ],
                 onChanged: (_) => _save(),
-                decoration: const InputDecoration(
-                  labelText: 'Seuil de variation (%)',
+                decoration: InputDecoration(
+                  labelText: t('alerts.diffField'),
                   labelStyle: TextStyle(color: C.muted),
                   isDense: true,
                   enabledBorder: UnderlineInputBorder(

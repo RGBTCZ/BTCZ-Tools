@@ -1,5 +1,6 @@
 import 'datalayer.dart';
 import 'format.dart';
+import 'i18n.dart';
 import 'settings.dart';
 
 // Moteur d'alertes : compare l'etat courant au dernier etat memorise,
@@ -32,8 +33,8 @@ Future<void> runAlertChecks(DataLayer dl, Settings s,
               (dir == 'down' && down) ||
               (dir == 'any' && (up || down));
           if (fire) {
-            await show('Prix BTCZ',
-                'Seuil ${formatFiat(target, symbol: symbol, decimals: 8)} atteint (${formatFiat(cur, symbol: symbol, decimals: 8)})',
+            await show(t('notif.priceTitle'),
+                t('notif.priceBody', {'t': formatFiat(target, symbol: symbol, decimals: 8), 'c': formatFiat(cur, symbol: symbol, decimals: 8)}),
                 silent);
           }
         }
@@ -64,11 +65,11 @@ Future<void> runAlertChecks(DataLayer dl, Settings s,
             rigHp[key] = w.hashps;
             if (prev != null) {
               if (prev > 0 && w.hashps == 0) {
-                await show('Rig hors ligne',
-                    '$pool \u2014 ${shortAddr(addr)} ne mine plus', silent);
+                await show(t('notif.rigOffTitle'),
+                    t('notif.rigOffBody', {'pool': pool, 'addr': shortAddr(addr)}), silent);
               } else if (prev == 0 && w.hashps > 0) {
-                await show('Rig de retour',
-                    '$pool \u2014 ${shortAddr(addr)} remine', silent);
+                await show(t('notif.rigOnTitle'),
+                    t('notif.rigOnBody', {'pool': pool, 'addr': shortAddr(addr)}), silent);
               }
             }
           }
@@ -82,8 +83,8 @@ Future<void> runAlertChecks(DataLayer dl, Settings s,
           final prev = received[addr] == null ? null : asDouble(received[addr]);
           received[addr] = tot;
           if (prev != null && tot > prev + 1e-8) {
-            await show('Paiement recu',
-                '+${formatBtcz(tot - prev, 4)} BTCZ sur ${shortAddr(addr)}',
+            await show(t('notif.payTitle'),
+                t('notif.payBody', {'v': formatBtcz(tot - prev, 4), 'addr': shortAddr(addr)}),
                 silent);
           }
         } catch (_) {}
@@ -105,8 +106,8 @@ Future<void> runAlertChecks(DataLayer dl, Settings s,
         final pct = (diff - last) / last * 100;
         if (pct.abs() >= (thr <= 0 ? 5 : thr)) {
           final sign = pct >= 0 ? '+' : '';
-          await show('Difficulte reseau',
-              '$sign${pct.toStringAsFixed(1)} % depuis la derniere verification',
+          await show(t('notif.diffTitle'),
+              t('notif.diffBody', {'v': '$sign${pct.toStringAsFixed(1)}'}),
               silent);
         }
       }

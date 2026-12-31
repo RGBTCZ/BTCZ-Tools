@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../core/datalayer.dart';
+import '../core/i18n.dart';
 import '../core/settings.dart';
 
 class AppState extends ChangeNotifier {
@@ -7,10 +8,13 @@ class AppState extends ChangeNotifier {
   final DataLayer dl = DataLayer();
 
   String currency = 'EUR';
+  String lang = 'en';
   List<Map<String, String>> rigs = [];
 
   AppState(this.s) {
     currency = s.getString('currency', 'EUR');
+    lang = s.getString('lang', 'en');
+    setI18nLang(lang);
     rigs = s.getList('rigs').map<Map<String, String>>((e) {
       final m = e as Map;
       return {
@@ -27,6 +31,14 @@ class AppState extends ChangeNotifier {
     if (c != 'EUR' && c != 'USD') return;
     currency = c;
     s.setString('currency', c);
+    notifyListeners();
+  }
+
+  void setLang(String l) {
+    if (!kLangs.contains(l)) return;
+    lang = l;
+    setI18nLang(l);
+    s.setString('lang', l);
     notifyListeners();
   }
 

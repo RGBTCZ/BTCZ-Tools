@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../config/config.dart';
+import '../core/i18n.dart';
 import '../core/format.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
@@ -48,7 +49,7 @@ class _RigsScreenState extends State<RigsScreen> {
         return StatefulBuilder(builder: (ctx, setLocal) {
           return AlertDialog(
             backgroundColor: C.card,
-            title: const Text('Ajouter un rig',
+            title: Text(t('rigs.addTitle'),
                 style: TextStyle(color: C.text, fontSize: 18)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -56,8 +57,8 @@ class _RigsScreenState extends State<RigsScreen> {
                 TextField(
                   controller: addrCtrl,
                   style: const TextStyle(color: C.text),
-                  decoration: const InputDecoration(
-                    labelText: 'Adresse t1...',
+                  decoration: InputDecoration(
+                    labelText: t('rigs.address'),
                     labelStyle: TextStyle(color: C.muted),
                     enabledBorder: UnderlineInputBorder(
                         borderSide: BorderSide(color: C.border)),
@@ -71,8 +72,8 @@ class _RigsScreenState extends State<RigsScreen> {
                   isExpanded: true,
                   dropdownColor: C.cardHi,
                   style: const TextStyle(color: C.text),
-                  decoration: const InputDecoration(
-                    labelText: 'Pool',
+                  decoration: InputDecoration(
+                    labelText: t('rigs.pool'),
                     labelStyle: TextStyle(color: C.muted),
                     enabledBorder: UnderlineInputBorder(
                         borderSide: BorderSide(color: C.border)),
@@ -88,7 +89,7 @@ class _RigsScreenState extends State<RigsScreen> {
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Annuler',
+                  child: Text(t('common.cancel'),
                       style: TextStyle(color: C.muted))),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: C.accentDark),
@@ -99,7 +100,7 @@ class _RigsScreenState extends State<RigsScreen> {
                   Navigator.pop(ctx);
                   _reload();
                 },
-                child: const Text('Ajouter'),
+                child: Text(t('common.add')),
               ),
             ],
           );
@@ -115,7 +116,7 @@ class _RigsScreenState extends State<RigsScreen> {
       appBar: AppBar(
         backgroundColor: C.bg,
         titleSpacing: 20,
-        title: const Text('Mes Rigs',
+        title: Text(t('rigs.title'),
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
         actions: [
           IconButton(
@@ -129,7 +130,7 @@ class _RigsScreenState extends State<RigsScreen> {
         foregroundColor: Colors.black,
         onPressed: _addRigDialog,
         icon: const Icon(Icons.add),
-        label: const Text('Rig', style: TextStyle(fontWeight: FontWeight.w700)),
+        label: Text(t('rigs.add'), style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: app.rigs.isEmpty
           ? _empty()
@@ -149,7 +150,7 @@ class _RigsScreenState extends State<RigsScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 90),
                     children: [
                       _totalPanel(b, app),
-                      const SectionTitle('Rigs'),
+                      SectionTitle(t('rigs.rigs')),
                       ...List.generate(b.rigs.length,
                           (i) => _rigCard(b.rigs[i], i, app)),
                     ],
@@ -189,24 +190,24 @@ class _RigsScreenState extends State<RigsScreen> {
           Row(children: [
             const Icon(Icons.bolt, color: C.accent, size: 18),
             const SizedBox(width: 6),
-            const Text('TOTAL',
+            Text(t('rigs.total'),
                 style: TextStyle(
                     color: C.accent,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1)),
             const Spacer(),
-            Text('${b.rigs.length} rig${b.rigs.length > 1 ? 's' : ''}',
+            Text(t('rigs.count', {'n': '${b.rigs.length}'}),
                 style: const TextStyle(color: C.muted, fontSize: 12)),
           ]),
           const SizedBox(height: 14),
           Row(children: [
-            cell('Hashrate', formatHashrate(b.totalHashps), color: C.accent),
-            cell('Workers', '${b.totalWorkers}'),
+            cell(t('rigs.hashrate'), formatHashrate(b.totalHashps), color: C.accent),
+            cell(t('rigs.workers'), '${b.totalWorkers}'),
           ]),
           const SizedBox(height: 14),
           Row(children: [
-            cell('Solde', '${formatBtcz(b.totalBalance, 2)}'),
-            cell('Paye', '${formatBtcz(b.totalPaid, 2)}'),
+            cell(t('rigs.balance'), '${formatBtcz(b.totalBalance, 2)}'),
+            cell(t('rigs.paid'), '${formatBtcz(b.totalPaid, 2)}'),
           ]),
         ],
       ),
@@ -222,10 +223,10 @@ class _RigsScreenState extends State<RigsScreen> {
             ? C.ok
             : C.warn;
     final statusTxt = !w.ok
-        ? 'Erreur pool'
+        ? t('rigs.poolError')
         : online
-            ? 'En ligne'
-            : 'Hors ligne';
+            ? t('rigs.online')
+            : t('rigs.offline');
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Panel(
@@ -265,18 +266,18 @@ class _RigsScreenState extends State<RigsScreen> {
                 spacing: 18,
                 runSpacing: 10,
                 children: [
-                  _metric('Hashrate', formatHashrate(w.hashps), C.accent),
-                  _metric('Workers', '${w.workers}', C.text),
-                  _metric('Solde', formatBtcz(w.balance, 4), C.text),
+                  _metric(t('rigs.hashrate'), formatHashrate(w.hashps), C.accent),
+                  _metric(t('rigs.workers'), '${w.workers}', C.text),
+                  _metric(t('rigs.balance'), formatBtcz(w.balance, 4), C.text),
                   if (w.immature > 0)
-                    _metric('Immature', formatBtcz(w.immature, 4), C.mine),
-                  _metric('Paye', formatBtcz(w.paid, 4), C.text),
+                    _metric(t('rigs.immature'), formatBtcz(w.immature, 4), C.mine),
+                  _metric(t('rigs.paid'), formatBtcz(w.paid, 4), C.text),
                 ],
               )
             else
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(left: 17, top: 2),
-                child: Text('Pas de donnees pour cette adresse sur cette pool.',
+                child: Text(t('rigs.noData'),
                     style: TextStyle(color: C.muted, fontSize: 12)),
               ),
           ],
@@ -307,14 +308,14 @@ class _RigsScreenState extends State<RigsScreen> {
             children: [
               const Icon(Icons.memory_outlined, size: 56, color: C.accentDark),
               const SizedBox(height: 16),
-              const Text('Aucun rig suivi',
+              Text(t('rigs.emptyTitle'),
                   style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
                       color: C.text)),
               const SizedBox(height: 8),
-              const Text(
-                  'Ajoute ton adresse t1 et ta pool pour suivre ton hashrate et ton solde en direct.',
+              Text(
+                  t('rigs.emptyBody'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: C.muted, height: 1.4)),
             ],
