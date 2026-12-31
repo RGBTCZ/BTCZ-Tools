@@ -4,6 +4,7 @@
 [![Downloads](https://img.shields.io/github/downloads/RGBTCZ/BTCZ-Tools/total?color=3DDC97)](https://github.com/RGBTCZ/BTCZ-Tools/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3DDC97)](./LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10+-3DDC97)](https://www.python.org/)
+[![Android](https://img.shields.io/badge/Android-APK-3DDC97?logo=android&logoColor=white)](https://github.com/RGBTCZ/BTCZ-Tools/releases)
 
 A modular desktop toolkit for **BitcoinZ (BTCZ)** miners.
 Built around a **shared data layer**: a piece of network data fetched once is reused everywhere.
@@ -19,6 +20,12 @@ Prefer running from source? See [Installation](#installation) below.
 **BTCZ logo** downloaded on first launch and cached in `data/` (window icon + sidebar).
 **Auto-update**: on launch the app checks GitHub for a newer release and, if one exists, offers to download the new `.exe` for you — silent when you're already up to date.
 **Currency**: a **€ / $** switch in the sidebar flips every fiat value across the whole app (market, portfolio, profitability, alerts) between EUR and USD, remembered in `data/settings.json`.
+
+### 📱 Android — BTCZ Tools on your phone
+
+**[▶ Download the Android app (APK)](https://github.com/RGBTCZ/BTCZ-Tools/releases)** — track your mining on the go
+
+A mobile companion is available as a **signed APK** (GitHub only, no Play Store): live multi-rig tracking, background alerts (rig offline, payment received, price target, difficulty jump — with silent mode), profitability, Pool Explorer — in **4 languages** (EN/FR/ES/DE). **Read-only**: public addresses only, no private keys, nothing leaves your phone. Grab the latest `BTCZ-Tools-vX.Y.Z.apk` from the [Releases](https://github.com/RGBTCZ/BTCZ-Tools/releases) (tag `android-vX.Y.Z`). Source & build steps in [`android_app/`](./android_app).
 
 <p align="center">
   <img src="./screenshot.png" alt="BTCZ Tools" width="760">
@@ -50,6 +57,17 @@ Prefer running from source? See [Installation](#installation) below.
     <td align="center" width="50%"><a href="./screenshot-history.png"><img src="./screenshot-history.png" width="420" alt="History"></a><br><sub><b>📈 History</b></sub></td>
     <td align="center" width="50%"><a href="./screenshot-mining-assistant.png"><img src="./screenshot-mining-assistant.png" width="420" alt="Mining Assistant"></a><br><sub><b>🚀 Mining Assistant</b></sub></td>
   </tr>
+
+### 📱 Android
+
+<table>
+  <tr>
+    <td align="center"><img src="./android_app/assets/dashboard.jpg" width="180" alt="Dashboard"><br><sub><b>📊 Dashboard</b></sub></td>
+    <td align="center"><img src="./android_app/assets/rigs.jpg" width="180" alt="My Rigs"><br><sub><b>⛏️ My Rigs</b></sub></td>
+    <td align="center"><img src="./android_app/assets/pool.jpg" width="180" alt="Pools"><br><sub><b>🌊 Pools</b></sub></td>
+    <td align="center"><img src="./android_app/assets/alerts.jpg" width="180" alt="Alerts"><br><sub><b>🔔 Alerts</b></sub></td>
+  </tr>
+</table>
 </table>
 
 ## Architecture
